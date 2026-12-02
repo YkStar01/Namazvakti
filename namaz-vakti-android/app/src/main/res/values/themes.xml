@@ -1,0 +1,8 @@
+<resources>
+    <color name="ic_bg">#0C161E</color>
+    <style name="AppTheme" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/ic_bg</item>
+        <item name="android:statusBarColor">#0C161E</item>
+        <item name="android:navigationBarColor">#1C262C</item>
+    </style>
+</resources>
