@@ -99,7 +99,7 @@ nvGet("https://www.namazvakti.com/CitySearch.php?WSLanguage=TR&SearchText="+enco
 if(my!==sreq||!h)return;
 var i=h.indexOf("Başlayan");if(i>0)h=h.slice(i);
 var re=/<a[^>]*href="[^"]*Main\.php\?cityID=(\d+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g,m,rs=[];
-while((m=re.exec(h))&&rs.length<30){var nm=m[2].replace(/<[^>]*>/g,"").replace(/^[\s›»]+/,"").replace(/\s+/g," ").trim();if(nm)rs.push([m[1],nm])}
+while((m=re.exec(h))&&rs.length<30){var nm=m[2].replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#(\d+);/g,function(_,n){return String.fromCharCode(n)}).replace(/^[\s›»]+/,"")replace(/\s+/g," ").trim();if(nm)rs.push([m[1],nm])}
 if(!rs.length)return;
 var ul=document.getElementById("clist"),none=ul.querySelector(".none");if(none)none.remove();
 rs.forEach(function(r){var li=document.createElement("li");li.textContent=r[1];li.onclick=function(){pick(r[0],r[1])};ul.appendChild(li)})
