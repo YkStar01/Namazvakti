@@ -97,6 +97,7 @@ cityBtn.textContent=place.name;
 var nvId=0,nvCbs={};
 window.nvCb=function(id,t){var f=nvCbs[id];delete nvCbs[id];if(f)f(t)};
 function nvGet(url,cb){if(!window.Native){cb("");return}var id=++nvId;nvCbs[id]=cb;Native.get(id,url)}
+function nvPeek(url,cb){if(!window.Native||!Native.peek){cb("");return}var id=++nvId;nvCbs[id]=cb;Native.peek(id,url)}
 function nvLocate(cb){if(!window.Native||!Native.locate){cb("");return}var id=++nvId;nvCbs[id]=cb;Native.locate(id)}
 /* ---- Siteden vakit verisi (yıllık XML, telefonda saklanır) ---- */
 var DATA=null,err="",busy=false,lastTry=0,cache=null;
@@ -151,22 +152,33 @@ function openCities(){csheet.hidden=false;qi.value="";cstat.textContent="";fillC
 function closeCities(){csheet.hidden=true}
 cityBtn.onclick=openCities;qi.oninput=function(){fillCities();onlineSearch()};$("cclose").onclick=closeCities;
 qi.onkeydown=function(e){if(e.key==="Enter"){var f=document.querySelector("#clist li:not(.none)");if(f)f.click()}};
-/* ---- GPS: konum -> ilçe adı -> siteden şehir ---- */
-function bestOf(rs,ilce,il){var a=norm(ilce),b=norm(il),ex=null,st=null;
-rs.forEach(function(r){var p=r.name.split(" / "),n=norm(p[0]),s=norm(p[p.length-1]);
-if(b&&p.length>1&&s!==b)return;
-if(!ex&&n===(a||b))ex=r;if(!st)st=r});
-return ex||(a?null:st)}
-$("gps").onclick=function(){cstat.textContent="Konum alınıyor…";
+/* ---- GPS: konum -> çevredeki isimler -> sitede ara -> koordinata göre EN YAKIN kayıtlı yer ---- */
+function parseGeo(h){if(!h)return null;
+function g(k){var m=h.match(new RegExp(k+'="([^"]*)"'));return m?m[1]:null}
+var ad=g("arzDer"),am=g("arzDak"),ay=g("arzYon"),td=g("tulDer"),tm=g("tulDak"),ty=g("tulYon");
+if(ad===null||td===null)return null;
+return[(+ad+(+am||0)/60)*(ay==="S"?-1:1),(+td+(+tm||0)/60)*(ty==="W"?-1:1)]}
+function km(a,b,c,d){var r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 12742*Math.asin(Math.sqrt(q))}
+function say(t){cstat.textContent=t}
+$("gps").onclick=function(){say("Konum alınıyor…");
 nvLocate(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}
-if(!j||!j.ok){cstat.textContent=j&&j.err==="izin"?"Konum izni verilmedi.":(j&&j.err==="kapali"?"Konum kapalı, telefondan konumu açın.":"Konum alınamadı, tekrar deneyin.");return}
-var il=j.il||"",ilce=j.ilce||"";
-if(!il&&!ilce){cstat.textContent="Adres bulunamadı, ismi yazarak arayın.";return}
-cstat.textContent=(ilce?ilce+", ":"")+il+" aranıyor…";
-siteSearch(ilce||il,function(rs){if(!rs){cstat.textContent="Siteye ulaşılamadı.";return}
-var f=bestOf(rs,ilce,il);
-if(f){cstat.textContent="";choose(f)}
-else{cstat.textContent="Tam eşleşme yok, listeden seçin.";var ul=$("clist");ul.innerHTML="";addItems(ul,rs)}})})};
+if(!j||!j.ok){say(j&&j.err==="izin"?"Konum izni verilmedi.":(j&&j.err==="kapali"?"Konum kapalı, telefondan konumu açın.":"Konum alınamadı, tekrar deneyin."));return}
+var il=j.il||"",names=[],seen={};
+(j.names||[]).concat([j.ilce||""]).forEach(function(n){n=clean(String(n)).replace(/\s+(Mahallesi|Mah\.?|Belediyesi|Köyü)$/i,"");var k=norm(n);if(n&&!seen[k]){seen[k]=1;names.push(n)}});
+if(!names.length){say("Adres servisi bulunamadı, yer ismini yazarak arayın.");return}
+names=names.slice(0,12);say(names.length+" isim siteden aranıyor…");
+var cand={},left=names.length;
+names.forEach(function(n){siteSearch(n,function(rs){(rs||[]).forEach(function(r){cand[r.id]=r});if(--left===0)step2()})});
+function step2(){var all=Object.keys(cand).map(function(k){return cand[k]});
+var same=all.filter(function(r){var p=r.name.split(" / ");return !il||norm(p[p.length-1])===norm(il)});
+var list=(same.length?same:all).slice(0,40);
+if(!list.length){say("Sitede yakın yer bulunamadı, ismi yazarak arayın.");return}
+say(list.length+" yerin konumu kontrol ediliyor…");
+var pending=list.length;
+list.forEach(function(r){nvPeek("https://www.namazvakti.com/XML.php?cityID="+r.id,function(h){var q=parseGeo(h);if(q)r.d=km(j.lat,j.lon,q[0],q[1]);if(--pending===0)step3()})});
+function step3(){var ok=list.filter(function(r){return r.d!==undefined}).sort(function(a,b){return a.d-b.d});
+if(!ok.length){say("Yerlerin konumu okunamadı, ismi yazarak arayın.");return}
+choose({id:ok[0].id,name:ok[0].name})}}})};
 /* ---- Gösterim ---- */
 function hm(d){return d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",hour12:false})}
 function evs(o){return[["İmsâk",o.m[0]],["Sabâh",o.m[1]],["Güneş",o.m[2]],["İşrak",o.israk],["Kerâhet",o.kerahet],["Öğle",o.m[3]],["İkindi",o.m[4]],["Asr-ı sânî",o.asr2],["İsfirâr",o.isfirar],["Akşam",o.m[5]],["İştibâk",o.istibak],["Yatsı",o.m[6]]].sort(function(a,b){return a[1]-b[1]})}
