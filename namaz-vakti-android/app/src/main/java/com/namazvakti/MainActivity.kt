@@ -21,6 +21,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import org.json.JSONArray
 import org.json.JSONObject
 
 class MainActivity : Activity() {
@@ -34,29 +35,45 @@ class MainActivity : Activity() {
         runOnUiThread { web.evaluateJavascript(js, null) }
     }
 
+    // namazvakti.com'dan metin çeker. limit > 0 ise sadece baştaki kısmı okur.
+    private fun fetch(url: String, limit: Int): String {
+        var out = ""
+        try {
+            if (url.startsWith("https://www.namazvakti.com/")) {
+                val c = URL(url).openConnection() as HttpURLConnection
+                c.connectTimeout = 10000
+                c.readTimeout = 20000
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+                val r = c.inputStream.bufferedReader(Charsets.UTF_8)
+                val sb = StringBuilder()
+                val buf = CharArray(4096)
+                while (true) {
+                    val n = r.read(buf)
+                    if (n < 0) break
+                    sb.append(buf, 0, n)
+                    if (limit > 0 && sb.length >= limit) break
+                }
+                c.disconnect()
+                out = sb.toString()
+            }
+        } catch (e: Exception) {
+            out = ""
+        }
+        return out
+    }
+
     inner class Bridge {
-        // namazvakti.com'dan sayfa/veri çeker
         @JavascriptInterface
         fun get(id: Int, url: String) {
-            Thread {
-                var out = ""
-                try {
-                    if (url.startsWith("https://www.namazvakti.com/")) {
-                        val c = URL(url).openConnection() as HttpURLConnection
-                        c.connectTimeout = 10000
-                        c.readTimeout = 20000
-                        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
-                        out = c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                        c.disconnect()
-                    }
-                } catch (e: Exception) {
-                    out = ""
-                }
-                reply(id, out)
-            }.start()
+            Thread { reply(id, fetch(url, 0)) }.start()
         }
 
-        // Telefonun konumunu ve ilçe/il adını bulur
+        // Sadece baştaki birkaç KB'ı okur (yer koordinatı için yeterli)
+        @JavascriptInterface
+        fun peek(id: Int, url: String) {
+            Thread { reply(id, fetch(url, 4000)) }.start()
+        }
+
         @JavascriptInterface
         fun locate(id: Int) {
             runOnUiThread { startLocate(id) }
@@ -93,13 +110,14 @@ class MainActivity : Activity() {
     @SuppressLint("MissingPermission")
     private fun getLocation(id: Int) {
         val lm = getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        val providers = try { lm.getProviders(true) } catch (e: Exception) { emptyList<String>() }
-        if (providers.isEmpty()) {
+        val enabled = try { lm.getProviders(true) } catch (e: Exception) { emptyList<String>() }
+        val usable = enabled.filter { it != LocationManager.PASSIVE_PROVIDER }
+        if (usable.isEmpty()) {
             reply(id, "{\"ok\":false,\"err\":\"kapali\"}")
             return
         }
         var best: Location? = null
-        for (p in providers) {
+        for (p in enabled) {
             try {
                 val l = lm.getLastKnownLocation(p)
                 val b = best
@@ -108,51 +126,87 @@ class MainActivity : Activity() {
             }
         }
         val found = best
-        if (found != null) {
+        // Son konum 30 dakikadan yeniyse onu kullan
+        if (found != null && System.currentTimeMillis() - found.time < 30 * 60 * 1000) {
             resolve(id, found)
             return
         }
         val done = AtomicBoolean(false)
-        val prov = if (providers.contains(LocationManager.NETWORK_PROVIDER)) LocationManager.NETWORK_PROVIDER else providers[0]
-        val listener = object : LocationListener {
-            override fun onLocationChanged(location: Location) {
-                lm.removeUpdates(this)
-                if (done.compareAndSet(false, true)) resolve(id, location)
+        val listeners = ArrayList<LocationListener>()
+        val stop = {
+            for (l in listeners) {
+                try { lm.removeUpdates(l) } catch (e: Exception) { }
             }
-
-            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
-            override fun onProviderEnabled(provider: String) {}
-            override fun onProviderDisabled(provider: String) {}
         }
-        try {
-            lm.requestLocationUpdates(prov, 0L, 0f, listener, Looper.getMainLooper())
-        } catch (e: Exception) {
-            reply(id, "{\"ok\":false,\"err\":\"yok\"}")
+        for (p in usable) {
+            val l = object : LocationListener {
+                override fun onLocationChanged(location: Location) {
+                    stop()
+                    if (done.compareAndSet(false, true)) resolve(id, location)
+                }
+
+                override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+                override fun onProviderEnabled(provider: String) {}
+                override fun onProviderDisabled(provider: String) {}
+            }
+            try {
+                lm.requestLocationUpdates(p, 0L, 0f, l, Looper.getMainLooper())
+                listeners.add(l)
+            } catch (e: Exception) {
+            }
+        }
+        if (listeners.isEmpty()) {
+            if (found != null) resolve(id, found) else reply(id, "{\"ok\":false,\"err\":\"yok\"}")
             return
         }
         Handler(Looper.getMainLooper()).postDelayed({
-            lm.removeUpdates(listener)
-            if (done.compareAndSet(false, true)) reply(id, "{\"ok\":false,\"err\":\"yok\"}")
-        }, 20000)
+            stop()
+            if (done.compareAndSet(false, true)) {
+                if (found != null) resolve(id, found) else reply(id, "{\"ok\":false,\"err\":\"yok\"}")
+            }
+        }, 25000)
     }
 
+    // Konum çevresindeki mahalle / ilçe adlarını toplar (yaklaşık 5 km çevre)
     private fun resolve(id: Int, loc: Location) {
         Thread {
             val o = JSONObject()
             o.put("ok", true)
             o.put("lat", loc.latitude)
             o.put("lon", loc.longitude)
+            val names = LinkedHashSet<String>()
+            var il = ""
+            var ilce = ""
             try {
                 if (Geocoder.isPresent()) {
-                    val list = Geocoder(this, Locale("tr", "TR")).getFromLocation(loc.latitude, loc.longitude, 1)
-                    if (list != null && list.isNotEmpty()) {
-                        val a = list[0]
-                        o.put("il", a.adminArea ?: "")
-                        o.put("ilce", a.subAdminArea ?: a.locality ?: "")
+                    val g = Geocoder(this, Locale("tr", "TR"))
+                    val dl = doubleArrayOf(0.0, 0.04, -0.04)
+                    val dn = doubleArrayOf(0.0, 0.05, -0.05)
+                    for (a in dl) {
+                        for (b in dn) {
+                            try {
+                                val list = g.getFromLocation(loc.latitude + a, loc.longitude + b, 2)
+                                if (list != null) {
+                                    for (x in list) {
+                                        if (a == 0.0 && b == 0.0 && il.isEmpty()) {
+                                            il = x.adminArea ?: ""
+                                            ilce = x.subAdminArea ?: x.locality ?: ""
+                                        }
+                                        for (n in listOf(x.subLocality, x.subAdminArea, x.locality)) {
+                                            if (!n.isNullOrBlank()) names.add(n)
+                                        }
+                                    }
+                                }
+                            } catch (e: Exception) {
+                            }
+                        }
                     }
                 }
             } catch (e: Exception) {
             }
+            o.put("il", il)
+            o.put("ilce", ilce)
+            o.put("names", JSONArray(names.toList()))
             reply(id, o.toString())
         }.start()
     }
