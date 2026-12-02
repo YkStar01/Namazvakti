@@ -24,13 +24,14 @@ main{position:relative;z-index:1;width:100%;max-width:520px;min-height:100dvh;di
 .date{font-size:12px;color:var(--soft);margin:2px 0 0}
 .sky{position:relative;width:100%;max-width:420px;margin:12px auto 0}
 .sky svg{display:block;width:100%;height:auto}
-.mid{position:absolute;left:0;right:0;top:30%;text-align:center}
-h1{margin:0;font-weight:700;font-size:clamp(30px,9vw,40px);line-height:1.1}
-.next{font-size:12px;color:var(--soft);margin:4px 0 0}
-.left{font-size:clamp(18px,5.2vw,22px);font-weight:700;margin:1px 0 0;font-variant-numeric:tabular-nums}
 .ends{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:12px;color:var(--soft);padding:0 2%}
+.info{text-align:center;margin:16px 0 4px}
+h1{margin:0;font-weight:700;font-size:clamp(34px,10vw,44px);line-height:1.1}
+.cd{margin-top:16px}
+.next{font-size:13px;color:var(--soft);margin:0}
+.left{font-size:clamp(22px,6.4vw,28px);font-weight:700;margin:6px 0 0;font-variant-numeric:tabular-nums}
 #list{list-style:none;margin:12px 0 0;padding:4px 18px;flex:1;display:flex;flex-direction:column;background:var(--glass);border:1px solid var(--gb);border-radius:20px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-#list li{flex:1;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:clamp(17px,4.8vw,22px);font-variant-numeric:tabular-nums}
+#list li{flex:1;min-height:34px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:clamp(17px,4.8vw,22px);font-variant-numeric:tabular-nums}
 #list li:last-child{border-bottom:0}
 #list li span:last-child{font-weight:700;font-size:clamp(19px,5.4vw,26px)}
 #list li.past{color:rgba(255,255,255,.5)}
@@ -52,6 +53,8 @@ h1{margin:0;font-weight:700;font-size:clamp(30px,9vw,40px);line-height:1.1}
 #all{list-style:none;margin:6px 0 0;padding:0}
 #all li{height:clamp(54px,8.4vh,66px);flex:none;font:700 clamp(20px,5.6vw,28px) system-ui,Roboto,Arial,sans-serif;padding:0 18px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums}
 #all li.sep{border-top:1px solid var(--line);border-radius:0}
+#gps{width:100%;margin-top:10px;padding:14px 16px;border:1px solid var(--gb);border-radius:12px;background:var(--glass);color:var(--acc);font:600 clamp(17px,4.6vw,20px) system-ui,Roboto,Arial,sans-serif;text-align:left;cursor:pointer}
+#cstat{min-height:20px;margin:8px 4px 0;font-size:13px;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -62,100 +65,134 @@ h1{margin:0;font-weight:700;font-size:clamp(30px,9vw,40px);line-height:1.1}
 <div class="rt"><p class="clk" id="clk"></p><p class="date" id="date"></p></div>
 </div>
 <section class="sky">
-<svg viewBox="0 0 360 190" aria-hidden="true">
-<path d="M30 160 A150 150 0 0 1 330 160" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>
-<path id="arcDone" pathLength="100" d="M30 160 A150 150 0 0 1 330 160" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100"/>
-<line x1="10" y1="160" x2="350" y2="160" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
-<circle id="sunGlow" cx="30" cy="160" r="25" fill="#e9eeff" opacity=".28"/>
-<circle id="sun" cx="30" cy="160" r="15" fill="#e9eeff"/>
+<svg viewBox="0 -30 360 165" aria-hidden="true" style="overflow:visible">
+<path d="M30 100 A150 90 0 0 1 330 100" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>
+<path id="arcDone" pathLength="100" d="M30 100 A150 90 0 0 1 330 100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100"/>
+<line x1="10" y1="100" x2="350" y2="100" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+<circle id="sunGlow" cx="30" cy="100" r="25" fill="#e9eeff" opacity=".28"/>
+<circle id="sun" cx="30" cy="100" r="15" fill="#e9eeff"/>
 </svg>
-<div class="mid"><h1 id="cur">…</h1><p class="next" id="nextlbl"></p><p class="left" id="left"></p></div>
 <div class="ends"><span id="e1"></span><span id="e2"></span></div>
 </section>
+<section class="info"><h1 id="cur">…</h1><div class="cd"><p class="next" id="nextlbl"></p><p class="left" id="left"></p></div></section>
 <ul id="list"></ul>
 <button id="more" type="button" aria-label="Tüm vakitleri göster"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
 </main>
-<div id="csheet" role="dialog" aria-label="Şehir ara" hidden><div class="wrap"><div class="sh"><input id="q" type="search" placeholder="Şehrin ismini giriniz…" autocomplete="off" enterkeyhint="search"><button id="cclose" type="button" aria-label="Kapat">✕</button></div><ul id="clist"></ul></div></div>
+<div id="csheet" role="dialog" aria-label="Şehir ara" hidden><div class="wrap"><div class="sh"><input id="q" type="search" placeholder="Şehrin ismini giriniz…" autocomplete="off" enterkeyhint="search"><button id="cclose" type="button" aria-label="Kapat">✕</button></div><button id="gps" type="button">📍 Konumumu kullan</button><p id="cstat"></p><ul id="clist"></ul></div></div>
 <div id="sheet" role="dialog" aria-label="Tüm vakitler" hidden><div class="wrap"><div class="sh"><span id="shTitle">Tüm vakitler</span><button id="close" type="button" aria-label="Kapat">✕</button></div><ul id="all"></ul></div></div>
-<script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t="undefined"!=typeof globalThis?globalThis:t||self).adhan={})}(this,(function(t){"use strict";function e(t,e){var n=Object.keys(t);if(Object.getOwnPropertySymbols){var r=Object.getOwnPropertySymbols(t);e&&(r=r.filter((function(e){return Object.getOwnPropertyDescriptor(t,e).enumerable}))),n.push.apply(n,r)}return n}function n(t){for(var n=1;n<arguments.length;n++){var r=null!=arguments[n]?arguments[n]:{};n%2?e(Object(r),!0).forEach((function(e){s(t,e,r[e])})):Object.getOwnPropertyDescriptors?Object.defineProperties(t,Object.getOwnPropertyDescriptors(r)):e(Object(r)).forEach((function(e){Object.defineProperty(t,e,Object.getOwnPropertyDescriptor(r,e))}))}return t}function r(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}function a(t,e){for(var n=0;n<e.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,"value"in r&&(r.writable=!0),Object.defineProperty(t,r.key,r)}}function i(t,e,n){return e&&a(t.prototype,e),n&&a(t,n),Object.defineProperty(t,"prototype",{writable:!1}),t}function s(t,e,n){return e in t?Object.defineProperty(t,e,{value:n,enumerable:!0,configurable:!0,writable:!0}):t[e]=n,t}var o={Shafi:"shafi",Hanafi:"hanafi"};var h={MiddleOfTheNight:"middleofthenight",SeventhOfTheNight:"seventhofthenight",TwilightAngle:"twilightangle",recommended:function(t){return t.latitude>48?h.SeventhOfTheNight:h.MiddleOfTheNight}},u=i((function t(e,n){r(this,t),this.latitude=e,this.longitude=n})),l={Nearest:"nearest",Up:"up",None:"none"};function d(t,e){var n=t.getFullYear(),r=t.getMonth(),a=t.getDate()+e,i=t.getHours(),s=t.getMinutes(),o=t.getSeconds();return new Date(n,r,a,i,s,o)}function c(t,e){return g(t,60*e)}function g(t,e){return new Date(t.getTime()+1e3*e)}function f(t){var e=arguments.length>1&&void 0!==arguments[1]?arguments[1]:l.Nearest,n=t.getUTCSeconds(),r=n>=30?60-n:-1*n;return e===l.Up?r=60-n:e===l.None&&(r=0),g(t,r)}function m(t){for(var e=0,n=[31,j.isLeapYear(t.getFullYear())?29:28,31,30,31,30,31,31,30,31,30,31],r=0;r<t.getMonth();r++)e+=n[r];return e+=t.getDate()}function M(t){return t instanceof Date&&!isNaN(t.valueOf())}function v(t){return t*Math.PI/180}function p(t){return 180*t/Math.PI}function b(t,e){return t-e*Math.floor(t/e)}function w(t){return b(t,360)}var A={General:"general",Ahmer:"ahmer",Abyad:"abyad"},j={meanSolarLongitude:function(t){var e=t;return w(280.4664567+36000.76983*e+3032e-7*Math.pow(e,2))},meanLunarLongitude:function(t){return w(218.3165+481267.8813*t)},ascendingLunarNodeLongitude:function(t){var e=t;return w(125.04452-1934.136261*e+.0020708*Math.pow(e,2)+Math.pow(e,3)/45e4)},meanSolarAnomaly:function(t){var e=t;return w(357.52911+35999.05029*e-1537e-7*Math.pow(e,2))},solarEquationOfTheCenter:function(t,e){var n=t,r=v(e);return(1.914602-.004817*n-14e-6*Math.pow(n,2))*Math.sin(r)+(.019993-101e-6*n)*Math.sin(2*r)+289e-6*Math.sin(3*r)},apparentSolarLongitude:function(t,e){var n=t,r=125.04-1934.136*n;return w(e+j.solarEquationOfTheCenter(n,j.meanSolarAnomaly(n))-.00569-.00478*Math.sin(v(r)))},meanObliquityOfTheEcliptic:function(t){var e=t;return 23.439291-.013004167*e-1.639e-7*Math.pow(e,2)+5.036e-7*Math.pow(e,3)},apparentObliquityOfTheEcliptic:function(t,e){var n=125.04-1934.136*t;return e+.00256*Math.cos(v(n))},meanSiderealTime:function(t){var e=t;return w(280.46061837+360.98564736629*(36525*e+2451545-2451545)+387933e-9*Math.pow(e,2)-Math.pow(e,3)/3871e4)},nutationInLongitude:function(t,e,n,r){var a=e,i=n,s=r;return-17.2/3600*Math.sin(v(s))-1.32/3600*Math.sin(2*v(a))-.23/3600*Math.sin(2*v(i))+.21/3600*Math.sin(2*v(s))},nutationInObliquity:function(t,e,n,r){var a=e,i=n,s=r;return 9.2/3600*Math.cos(v(s))+.57/3600*Math.cos(2*v(a))+.1/3600*Math.cos(2*v(i))-.09/3600*Math.cos(2*v(s))},altitudeOfCelestialBody:function(t,e,n){var r=t,a=e,i=n,s=Math.sin(v(r))*Math.sin(v(a)),o=Math.cos(v(r))*Math.cos(v(a))*Math.cos(v(i));return p(Math.asin(s+o))},approximateTransit:function(t,e,n){return b((n+-1*t-e)/360,1)},correctedTransit:function(t,e,n,r,a,i){var s,o=t,h=r,u=a,l=i,d=-1*e,c=w(n+360.985647*o),g=w(j.interpolateAngles(h,u,l,o));return 24*(o+((s=c-d-g)>=-180&&s<=180?s:s-360*Math.round(s/360))/-360)},correctedHourAngle:function(t,e,n,r,a,i,s,o,h,u,l){var d=t,c=e,g=a,f=i,m=s,M=o,b=h,A=u,y=l,T=-1*n.longitude,S=Math.sin(v(c))-Math.sin(v(n.latitude))*Math.sin(v(b)),O=Math.cos(v(n.latitude))*Math.cos(v(b)),D=p(Math.acos(S/O)),N=r?d+D/360:d-D/360,P=w(g+360.985647*N),L=w(j.interpolateAngles(f,m,M,N)),C=j.interpolate(b,A,y,N),Y=P-T-L;return 24*(N+(j.altitudeOfCelestialBody(n.latitude,C,Y)-c)/(360*Math.cos(v(C))*Math.cos(v(n.latitude))*Math.sin(v(Y))))},interpolate:function(t,e,n,r){var a=t-e,i=n-t;return t+r/2*(a+i+r*(i-a))},interpolateAngles:function(t,e,n,r){var a=w(t-e),i=w(n-t);return t+r/2*(a+i+r*(i-a))},julianDay:function(t,e,n){var r=arguments.length>3&&void 0!==arguments[3]?arguments[3]:0,a=Math.trunc,i=a(e>2?t:t-1),s=a(e>2?e:e+12),o=n+r/24,h=a(i/100),u=a(2-h+a(h/4)),l=a(365.25*(i+4716)),d=a(30.6001*(s+1));return l+d+o+u-1524.5},julianCentury:function(t){return(t-2451545)/36525},isLeapYear:function(t){return t%4==0&&(t%100!=0||t%400==0)},seasonAdjustedMorningTwilight:function(t,e,n,r){var a,i=75+28.65/55*Math.abs(t),s=75+19.44/55*Math.abs(t),o=75+32.74/55*Math.abs(t),h=75+48.1/55*Math.abs(t),u=(a=j.daysSinceSolstice(e,n,t))<91?i+(s-i)/91*a:a<137?s+(o-s)/46*(a-91):a<183?o+(h-o)/46*(a-137):a<229?h+(o-h)/46*(a-183):a<275?o+(s-o)/46*(a-229):s+(i-s)/91*(a-275);return g(r,Math.round(-60*u))},seasonAdjustedEveningTwilight:function(t,e,n,r,a){var i,s,o,h;a===A.Ahmer?(i=62+17.4/55*Math.abs(t),s=62-7.16/55*Math.abs(t),o=62+5.12/55*Math.abs(t),h=62+19.44/55*Math.abs(t)):a===A.Abyad?(i=75+25.6/55*Math.abs(t),s=75+7.16/55*Math.abs(t),o=75+36.84/55*Math.abs(t),h=75+1.488*Math.abs(t)):(i=75+25.6/55*Math.abs(t),s=75+2.05/55*Math.abs(t),o=75-9.21/55*Math.abs(t),h=75+6.14/55*Math.abs(t));var u,l=(u=j.daysSinceSolstice(e,n,t))<91?i+(s-i)/91*u:u<137?s+(o-s)/46*(u-91):u<183?o+(h-o)/46*(u-137):u<229?h+(o-h)/46*(u-183):u<275?o+(s-o)/46*(u-229):s+(i-s)/91*(u-275);return g(r,Math.round(60*l))},daysSinceSolstice:function(t,e,n){var r=0,a=j.isLeapYear(e)?173:172,i=j.isLeapYear(e)?366:365;return n>=0?(r=t+10,r>=i&&(r-=i)):(r=t-a,r<0&&(r+=i)),r}},y=i((function t(e){r(this,t);var n=j.julianCentury(e),a=j.meanSolarLongitude(n),i=j.meanLunarLongitude(n),s=j.ascendingLunarNodeLongitude(n),o=v(j.apparentSolarLongitude(n,a)),h=j.meanSiderealTime(n),u=j.nutationInLongitude(n,a,i,s),l=j.nutationInObliquity(n,a,i,s),d=j.meanObliquityOfTheEcliptic(n),c=v(j.apparentObliquityOfTheEcliptic(n,d));this.declination=p(Math.asin(Math.sin(c)*Math.sin(o))),this.rightAscension=w(p(Math.atan2(Math.cos(c)*Math.sin(o),Math.cos(o)))),this.apparentSiderealTime=h+3600*u*Math.cos(v(d+l))/3600})),T=function(){function t(e,n){r(this,t);var a=j.julianDay(e.getFullYear(),e.getMonth()+1,e.getDate(),0);this.observer=n,this.solar=new y(a),this.prevSolar=new y(a-1),this.nextSolar=new y(a+1);var i=j.approximateTransit(n.longitude,this.solar.apparentSiderealTime,this.solar.rightAscension),s=-50/60;this.approxTransit=i,this.transit=j.correctedTransit(i,n.longitude,this.solar.apparentSiderealTime,this.solar.rightAscension,this.prevSolar.rightAscension,this.nextSolar.rightAscension),this.sunrise=j.correctedHourAngle(i,s,n,!1,this.solar.apparentSiderealTime,this.solar.rightAscension,this.prevSolar.rightAscension,this.nextSolar.rightAscension,this.solar.declination,this.prevSolar.declination,this.nextSolar.declination),this.sunset=j.correctedHourAngle(i,s,n,!0,this.solar.apparentSiderealTime,this.solar.rightAscension,this.prevSolar.rightAscension,this.nextSolar.rightAscension,this.solar.declination,this.prevSolar.declination,this.nextSolar.declination)}return i(t,[{key:"hourAngle",value:function(t,e){return j.correctedHourAngle(this.approxTransit,t,this.observer,e,this.solar.apparentSiderealTime,this.solar.rightAscension,this.prevSolar.rightAscension,this.nextSolar.rightAscension,this.solar.declination,this.prevSolar.declination,this.nextSolar.declination)}},{key:"afternoon",value:function(t){var e=Math.abs(this.observer.latitude-this.solar.declination),n=t+Math.tan(v(e)),r=p(Math.atan(1/n));return this.hourAngle(r,!0)}}]),t}(),S={AqrabBalad:"AqrabBalad",AqrabYaum:"AqrabYaum",Unresolved:"Unresolved"},O=function(t){return!isNaN(t.sunrise)&&!isNaN(t.sunset)},D=function t(e,n){var r=arguments.length>2&&void 0!==arguments[2]?arguments[2]:1,a=arguments.length>3&&void 0!==arguments[3]?arguments[3]:1;if(r>Math.ceil(182.5))return null;var i=new Date(n.getTime());i.setDate(i.getDate()+a*r);var s=d(i,1),o=new T(i,e),h=new T(s,e);return O(o)&&O(h)?{date:n,tomorrow:s,coordinates:e,solarTime:o,tomorrowSolarTime:h}:t(e,n,r+(a>0?0:1),-a)},N=function t(e,r,a){var i=new T(r,n(n({},e),{},{latitude:a})),s=d(r,1),o=new T(s,n(n({},e),{},{latitude:a}));return O(i)&&O(o)?{date:r,tomorrow:s,coordinates:new u(a,e.longitude),solarTime:i,tomorrowSolarTime:o}:Math.abs(a)>=65?t(e,r,a-.5*Math.sign(a)):null},P=function(t,e,n){var r={date:e,tomorrow:d(e,1),coordinates:n,solarTime:new T(e,n),tomorrowSolarTime:new T(d(e,1),n)};switch(t){case S.AqrabYaum:return D(n,e)||r;case S.AqrabBalad:var a=n.latitude;return N(n,e,a-.5*Math.sign(a))||r;default:return r}},L=function(){function t(e){var n=arguments.length>1&&void 0!==arguments[1]?arguments[1]:0,a=arguments.length>2&&void 0!==arguments[2]?arguments[2]:0,i=arguments.length>3&&void 0!==arguments[3]?arguments[3]:0,u=arguments.length>4&&void 0!==arguments[4]?arguments[4]:0;r(this,t),s(this,"madhab",o.Shafi),s(this,"highLatitudeRule",h.MiddleOfTheNight),s(this,"adjustments",{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0}),s(this,"methodAdjustments",{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0}),s(this,"polarCircleResolution",S.Unresolved),s(this,"rounding",l.Nearest),s(this,"shafaq",A.General),this.method=e,this.fajrAngle=n,this.ishaAngle=a,this.ishaInterval=i,this.maghribAngle=u,null===this.method&&(this.method="Other")}return i(t,[{key:"nightPortions",value:function(){switch(this.highLatitudeRule){case h.MiddleOfTheNight:return{fajr:.5,isha:.5};case h.SeventhOfTheNight:return{fajr:1/7,isha:1/7};case h.TwilightAngle:return{fajr:this.fajrAngle/60,isha:this.ishaAngle/60};default:throw"Invalid high latitude rule found when attempting to compute night portions: ".concat(this.highLatitudeRule)}}}]),t}(),C={MuslimWorldLeague:function(){var t=new L("MuslimWorldLeague",18,17);return t.methodAdjustments.dhuhr=1,t},Egyptian:function(){var t=new L("Egyptian",19.5,17.5);return t.methodAdjustments.dhuhr=1,t},Karachi:function(){var t=new L("Karachi",18,18);return t.methodAdjustments.dhuhr=1,t},UmmAlQura:function(){return new L("UmmAlQura",18.5,0,90)},Dubai:function(){var t=new L("Dubai",18.2,18.2);return t.methodAdjustments=n(n({},t.methodAdjustments),{},{sunrise:-3,dhuhr:3,asr:3,maghrib:3}),t},MoonsightingCommittee:function(){var t=new L("MoonsightingCommittee",18,18);return t.methodAdjustments=n(n({},t.methodAdjustments),{},{dhuhr:5,maghrib:3}),t},NorthAmerica:function(){var t=new L("NorthAmerica",15,15);return t.methodAdjustments.dhuhr=1,t},Kuwait:function(){return new L("Kuwait",18,17.5)},Qatar:function(){return new L("Qatar",18,0,90)},Singapore:function(){var t=new L("Singapore",20,18);return t.methodAdjustments.dhuhr=1,t.rounding=l.Up,t},Tehran:function(){return new L("Tehran",17.7,14,0,4.5)},Turkey:function(){var t=new L("Turkey",18,17);return t.methodAdjustments=n(n({},t.methodAdjustments),{},{sunrise:-7,dhuhr:5,asr:4,maghrib:7}),t},Other:function(){return new L("Other",0,0)}},Y={Fajr:"fajr",Sunrise:"sunrise",Dhuhr:"dhuhr",Asr:"asr",Maghrib:"maghrib",Isha:"isha",None:"none"},F=function(){function t(e){return r(this,t),this.hours=Math.floor(e),this.minutes=Math.floor(60*(e-this.hours)),this.seconds=Math.floor(60*(e-(this.hours+this.minutes/60))*60),this}return i(t,[{key:"utcDate",value:function(t,e,n){return new Date(Date.UTC(t,e,n,this.hours,this.minutes,this.seconds))}}]),t}(),q=function(){function t(e,n,a){r(this,t),this.coordinates=e,this.date=n,this.calculationParameters=a;var i,s,h,u,l,v,p,b=new T(n,e);h=new F(b.transit).utcDate(n.getFullYear(),n.getMonth(),n.getDate()),s=new F(b.sunrise).utcDate(n.getFullYear(),n.getMonth(),n.getDate()),l=new F(b.sunset).utcDate(n.getFullYear(),n.getMonth(),n.getDate());var w=d(n,1),A=new T(w,e),y=a.polarCircleResolution;if((!M(s)||!M(l)||isNaN(A.sunrise))&&y!==S.Unresolved){var O,D,N,L=P(y,n,e);b=L.solarTime,A=L.tomorrowSolarTime;var C=[n.getFullYear(),n.getMonth(),n.getDate()];h=(O=new F(b.transit)).utcDate.apply(O,C),s=(D=new F(b.sunrise)).utcDate.apply(D,C),l=(N=new F(b.sunset)).utcDate.apply(N,C)}u=new F(b.afternoon(function(t){switch(t){case o.Shafi:return 1;case o.Hanafi:return 2;default:throw"Invalid Madhab"}}(a.madhab))).utcDate(n.getFullYear(),n.getMonth(),n.getDate());var Y=new F(A.sunrise).utcDate(w.getFullYear(),w.getMonth(),w.getDate()),q=(Number(Y)-Number(l))/1e3;i=new F(b.hourAngle(-1*a.fajrAngle,!1)).utcDate(n.getFullYear(),n.getMonth(),n.getDate()),"MoonsightingCommittee"===a.method&&e.latitude>=55&&(i=g(s,-(q/7)));var x=function(){if("MoonsightingCommittee"===a.method)return j.seasonAdjustedMorningTwilight(e.latitude,m(n),n.getFullYear(),s);var t=a.nightPortions().fajr;return g(s,-(t*q))}();if((isNaN(i.getTime())||x>i)&&(i=x),a.ishaInterval>0)p=c(l,a.ishaInterval);else{p=new F(b.hourAngle(-1*a.ishaAngle,!0)).utcDate(n.getFullYear(),n.getMonth(),n.getDate()),"MoonsightingCommittee"===a.method&&e.latitude>=55&&(p=g(l,q/7));var I=function(){if("MoonsightingCommittee"===a.method)return j.seasonAdjustedEveningTwilight(e.latitude,m(n),n.getFullYear(),l,a.shafaq);var t=a.nightPortions().isha;return g(l,t*q)}();(isNaN(p.getTime())||I<p)&&(p=I)}if(v=l,a.maghribAngle){var E=new F(b.hourAngle(-1*a.maghribAngle,!0)).utcDate(n.getFullYear(),n.getMonth(),n.getDate());l<E&&p>E&&(v=E)}var k=(a.adjustments.fajr||0)+(a.methodAdjustments.fajr||0),U=(a.adjustments.sunrise||0)+(a.methodAdjustments.sunrise||0),H=(a.adjustments.dhuhr||0)+(a.methodAdjustments.dhuhr||0),R=(a.adjustments.asr||0)+(a.methodAdjustments.asr||0),B=(a.adjustments.maghrib||0)+(a.methodAdjustments.maghrib||0),Q=(a.adjustments.isha||0)+(a.methodAdjustments.isha||0);this.fajr=f(c(i,k),a.rounding),this.sunrise=f(c(s,U),a.rounding),this.dhuhr=f(c(h,H),a.rounding),this.asr=f(c(u,R),a.rounding),this.sunset=f(l,a.rounding),this.maghrib=f(c(v,B),a.rounding),this.isha=f(c(p,Q),a.rounding)}return i(t,[{key:"timeForPrayer",value:function(t){return t===Y.Fajr?this.fajr:t===Y.Sunrise?this.sunrise:t===Y.Dhuhr?this.dhuhr:t===Y.Asr?this.asr:t===Y.Maghrib?this.maghrib:t===Y.Isha?this.isha:null}},{key:"currentPrayer",value:function(){var t=arguments.length>0&&void 0!==arguments[0]?arguments[0]:new Date;return t>=this.isha?Y.Isha:t>=this.maghrib?Y.Maghrib:t>=this.asr?Y.Asr:t>=this.dhuhr?Y.Dhuhr:t>=this.sunrise?Y.Sunrise:t>=this.fajr?Y.Fajr:Y.None}},{key:"nextPrayer",value:function(){var t=arguments.length>0&&void 0!==arguments[0]?arguments[0]:new Date;return t>=this.isha?Y.None:t>=this.maghrib?Y.Isha:t>=this.asr?Y.Maghrib:t>=this.dhuhr?Y.Asr:t>=this.sunrise?Y.Dhuhr:t>=this.fajr?Y.Sunrise:Y.Fajr}}]),t}();var x=i((function t(e){r(this,t);var n=d(e.date,1),a=(new q(e.coordinates,n,e.calculationParameters).fajr.getTime()-e.maghrib.getTime())/1e3;this.middleOfTheNight=f(g(e.maghrib,a/2)),this.lastThirdOfTheNight=f(g(e.maghrib,a*(2/3)))}));t.CalculationMethod=C,t.CalculationParameters=L,t.Coordinates=u,t.HighLatitudeRule=h,t.Madhab=o,t.PolarCircleResolution=S,t.Prayer=Y,t.PrayerTimes=q,t.Qibla=function(t){var e=new u(21.4225241,39.8261818),n=Math.sin(v(e.longitude)-v(t.longitude)),r=Math.cos(v(t.latitude))*Math.tan(v(e.latitude)),a=Math.sin(v(t.latitude))*Math.cos(v(e.longitude)-v(t.longitude));return w(p(Math.atan2(n,r-a)))},t.Rounding=l,t.Shafaq=A,t.SunnahTimes=x,Object.defineProperty(t,"__esModule",{value:!0})}));
-//# sourceMappingURL=adhan.umd.min.js.map
-</script>
 <script>
-var CITIES={"Adana":[37.00,35.32],"Adıyaman":[37.76,38.28],"Afyonkarahisar":[38.76,30.54],"Ağrı":[39.72,43.05],"Aksaray":[38.37,34.03],"Amasya":[40.65,35.83],"Ankara":[39.93,32.86],"Antalya":[36.90,30.70],"Ardahan":[41.11,42.70],"Artvin":[41.18,41.82],"Aydın":[37.85,27.85],"Balıkesir":[39.65,27.89],"Bartın":[41.64,32.34],"Batman":[37.88,41.13],"Bayburt":[40.26,40.23],"Bilecik":[40.14,29.98],"Bingöl":[38.88,40.50],"Bitlis":[38.40,42.11],"Bolu":[40.73,31.61],"Burdur":[37.72,30.29],"Bursa":[40.19,29.06],"Çanakkale":[40.15,26.41],"Çankırı":[40.60,33.62],"Çorum":[40.55,34.95],"Denizli":[37.78,29.09],"Diyarbakır":[37.91,40.24],"Düzce":[40.84,31.16],"Edirne":[41.68,26.56],"Elazığ":[38.67,39.22],"Erzincan":[39.75,39.49],"Erzurum":[39.91,41.28],"Eskişehir":[39.78,30.52],"Gaziantep":[37.07,37.38],"Giresun":[40.91,38.39],"Gümüşhane":[40.46,39.48],"Hakkâri":[37.58,43.74],"Hatay":[36.20,36.16],"Iğdır":[39.92,44.04],"Isparta":[37.76,30.55],"İstanbul":[41.01,28.98],"İzmir":[38.42,27.14],"Kahramanmaraş":[37.58,36.94],"Karabük":[41.20,32.63],"Karaman":[37.18,33.23],"Kars":[40.60,43.10],"Kastamonu":[41.38,33.78],"Kayseri":[38.73,35.48],"Kırıkkale":[39.85,33.52],"Kırklareli":[41.74,27.23],"Kırşehir":[39.15,34.17],"Kilis":[36.72,37.12],"Kocaeli":[40.77,29.92],"Konya":[37.87,32.49],"Kütahya":[39.42,29.98],"Malatya":[38.35,38.31],"Manisa":[38.61,27.43],"Mardin":[37.31,40.74],"Mersin":[36.80,34.64],"Muğla":[37.22,28.36],"Muş":[38.74,41.49],"Nevşehir":[38.62,34.71],"Niğde":[37.97,34.68],"Ordu":[40.98,37.88],"Osmaniye":[37.07,36.25],"Rize":[41.02,40.52],"Sakarya":[40.78,30.40],"Samsun":[41.29,36.33],"Siirt":[37.93,41.94],"Sinop":[42.03,35.15],"Sivas":[39.75,37.02],"Şanlıurfa":[37.16,38.80],"Şırnak":[37.52,42.46],"Tekirdağ":[41.00,27.51],"Tokat":[40.31,36.55],"Trabzon":[41.00,39.72],"Tunceli":[39.11,39.55],"Uşak":[38.68,29.41],"Van":[38.49,43.38],"Yalova":[40.65,29.27],"Yozgat":[39.82,34.81],"Zonguldak":[41.46,31.80]};
 var NAMES=["İmsâk","Sabâh","Güneş","Öğle","İkindi","Akşam","Yatsı"];
-var city="İstanbul";
-try{var ex=JSON.parse(localStorage.getItem("extra")||"{}");for(var k in ex)CITIES[k]=ex[k]}catch(e){}
-try{var s=localStorage.getItem("city");if(s&&CITIES[s])city=s}catch(e){}
-var cityBtn=document.getElementById("city"),csheet=document.getElementById("csheet"),qi=document.getElementById("q");
-cityBtn.textContent=city;
+var DAT=["İmsak’a","Sabah’a","Güneş’e","Öğle’ye","İkindi’ye","Akşam’a","Yatsı’ya"];
+var POP=[{id:16741,name:"İstanbul"},{id:16709,name:"Ankara"},{id:16742,name:"İzmir"},{id:16724,name:"Bursa"},{id:16748,name:"Kayseri"}];
+function ls(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function norm(s){return s.toLocaleLowerCase("tr").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
-var NAMESORT=Object.keys(CITIES).sort(function(a,b){return a.localeCompare(b,"tr")});
-function setCity(n){city=n;try{localStorage.setItem("city",n)}catch(e){}cache=null;cityBtn.textContent=n;closeCities();render()}
-function fillCities(){var q=norm(qi.value.trim()),ul=document.getElementById("clist");ul.innerHTML="";
-var hits=NAMESORT.filter(function(n){return !q||norm(n).indexOf(q)>-1});
-hits.sort(function(a,b){return (norm(a).indexOf(q)===0?0:1)-(norm(b).indexOf(q)===0?0:1)});
-if(!hits.length){var li=document.createElement("li");li.className="none";li.textContent="Şehir bulunamadı";ul.appendChild(li);return}
-hits.forEach(function(n){var li=document.createElement("li");li.textContent=n;if(n===city)li.className="on";li.onclick=function(){setCity(n)};ul.appendChild(li)})}
-function openCities(){csheet.hidden=false;qi.value="";fillCities();qi.focus()}
-function closeCities(){csheet.hidden=true}
-cityBtn.onclick=openCities;qi.oninput=function(){fillCities();onlineSearch()};document.getElementById("cclose").onclick=closeCities;
-qi.onkeydown=function(e){if(e.key==="Enter"){var f=document.querySelector("#clist li:not(.none)");if(f)f.click()}};
+function plain(s){return s.replace(/â/g,"a").replace(/î/g,"i")}
+function $(i){return document.getElementById(i)}
+var place=ls("place",{id:16741,name:"İstanbul",tz:"Europe/Istanbul"}),recent=ls("recent",[]);
+var cityBtn=$("city"),csheet=$("csheet"),qi=$("q"),sheet=$("sheet"),cstat=$("cstat");
+cityBtn.textContent=place.name;
+/* ---- Android köprüsü ---- */
 var nvId=0,nvCbs={};
 window.nvCb=function(id,t){var f=nvCbs[id];delete nvCbs[id];if(f)f(t)};
 function nvGet(url,cb){if(!window.Native){cb("");return}var id=++nvId;nvCbs[id]=cb;Native.get(id,url)}
-var stimer=null,sreq=0;
-function onlineSearch(){clearTimeout(stimer);var raw=qi.value.trim();if(raw.length<3)return;
-stimer=setTimeout(function(){var my=++sreq;
-nvGet("https://www.namazvakti.com/CitySearch.php?WSLanguage=TR&SearchText="+encodeURIComponent(raw),function(h){
-if(my!==sreq||!h)return;
+function nvLocate(cb){if(!window.Native||!Native.locate){cb("");return}var id=++nvId;nvCbs[id]=cb;Native.locate(id)}
+/* ---- Siteden vakit verisi (yıllık XML, telefonda saklanır) ---- */
+var DATA=null,err="",busy=false,lastTry=0,cache=null;
+function doy(d){return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(d.getFullYear(),0,0))/864e5)}
+function parseXml(t,year){var rows={},re=/<prayertimes\s+dayofyear="(\d+)"[^>]*>([^<]*)<\/prayertimes>/g,m,n=0;
+while((m=re.exec(t))){var a=m[2].trim().split(/\s+/).slice(0,14);if(a.length===14){rows[m[1]]=a;n++}}
+return n>300?{year:year,rows:rows}:null}
+function loadData(cb){var p=place,y=new Date().getFullYear(),c=ls("xml:"+p.id,null);
+if(c&&c.year===y){DATA=c;return cb()}
+DATA=c;
+nvGet("https://www.namazvakti.com/XML.php?cityID="+p.id,function(t){var d=t&&parseXml(t,y);
+if(place.id!==p.id)return cb();
+if(d){DATA=d;err="";sv("xml:"+p.id,d)}else if(!DATA)err="Vakitler alınamadı. İnternet bağlantısını kontrol edin.";
+cb()})}
+function refresh(){if(busy)return;busy=true;lastTry=Date.now();loadData(function(){busy=false;cache=null;render()})}
+function at(base,off,s){var a=s.split(":");return new Date(base.getFullYear(),base.getMonth(),base.getDate()+off,+a[0],+a[1])}
+function day(base,off){var r=DATA&&DATA.rows[doy(base)+off];if(!r)return null;
+function T(i){return at(base,off,r[i])}
+return{m:[T(0),T(1),T(2),T(5),T(6),T(9),T(11)],israk:T(3),kerahet:T(4),asr2:T(7),isfirar:T(8),istibak:T(10),isa2:T(12)}}
+function load(now){var key=place.id+now.toDateString();if(cache&&cache.key===key)return cache;
+var y=day(now,-1),t=day(now,0),n=day(now,1);if(!y||!t||!n)return null;
+cache={key:key,y:y,t:t,n:n};return cache}
+function nowIn(){var z=place.tz;if(!z)return new Date();try{return new Date(new Date().toLocaleString("en-US",{timeZone:z}))}catch(e){return new Date()}}
+/* ---- Şehir seçme ---- */
+function clean(s){return s.replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#(\d+);/g,function(_,n){return String.fromCharCode(n)}).replace(/^[\s›»]+/,"").replace(/\s+/g," ").trim()}
+function siteSearch(q,cb){nvGet("https://www.namazvakti.com/CitySearch.php?WSLanguage=TR&SearchText="+encodeURIComponent(q),function(h){
+if(!h)return cb(null);
 var i=h.indexOf("Başlayan");if(i>0)h=h.slice(i);
 var re=/<a[^>]*href="[^"]*Main\.php\?cityID=(\d+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g,m,rs=[];
-while((m=re.exec(h))&&rs.length<30){var nm=m[2].replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#(\d+);/g,function(_,n){return String.fromCharCode(n)}).replace(/^[\s›»]+/,"").replace(/\s+/g," ").trim();if(nm)rs.push([m[1],nm])}
-if(!rs.length)return;
-var ul=document.getElementById("clist"),none=ul.querySelector(".none");if(none)none.remove();
-rs.forEach(function(r){var li=document.createElement("li");li.textContent=r[1];li.onclick=function(){pick(r[0],r[1])};ul.appendChild(li)})
-})},400)}
-function pick(id,name){nvGet("https://www.namazvakti.com/Main.php?WSLanguage=TR&cityID="+id,function(h){
-var m=h.match(/geo\.position[^>]*?content="\s*([-\d.]+)\s*;\s*([-\d.]+)/)||h.match(/theQibla\.php\?lat=([-\d.]+)&(?:amp;)?lon=([-\d.]+)/);
-if(!m){document.getElementById("clist").innerHTML='<li class="none">Konum alınamadı, internetini kontrol et</li>';return}
-var p=[parseFloat(m[1]),parseFloat(m[2])];CITIES[name]=p;
-try{var ex=JSON.parse(localStorage.getItem("extra")||"{}");ex[name]=p;localStorage.setItem("extra",JSON.stringify(ex))}catch(e){}
-setCity(name)})}
-function mn(d,m){return new Date(d.getTime()+m*60000)}
-function day(d){var c=CITIES[city],co=new adhan.Coordinates(c[0],c[1]);
-var p=adhan.CalculationMethod.Turkey();p.adjustments.fajr=1;p.adjustments.dhuhr=7;p.adjustments.asr=8;p.adjustments.maghrib=1;p.adjustments.isha=11;
-var t=new adhan.PrayerTimes(co,d,p);
-function pt(fa,ia,han){var q=adhan.CalculationMethod.Other();q.fajrAngle=fa;q.ishaAngle=ia;if(han)q.madhab=adhan.Madhab.Hanafi;return new adhan.PrayerTimes(co,d,q)}
-var A=pt(-5,-5),B=pt(18,10),C=pt(18,19,true);
-return{m:[mn(t.fajr,-17),t.fajr,t.sunrise,t.dhuhr,t.asr,t.maghrib,t.isha],israk:mn(A.fajr,11),kerahet:mn(t.dhuhr,-23),asr2:mn(C.asr,12),isfirar:mn(A.isha,-1),istibak:mn(B.isha,10),isa2:mn(C.isha,11)}}
-var cache=null;
-function load(now){var key=city+now.toDateString();if(cache&&cache.key===key)return cache;
-var y=new Date(now);y.setDate(y.getDate()-1);var n=new Date(now);n.setDate(n.getDate()+1);
-cache={key:key,y:day(y),t:day(now),n:day(n)};return cache}
+while((m=re.exec(h))&&rs.length<30){var nm=clean(m[2]);if(nm)rs.push({id:+m[1],name:nm})}
+cb(rs)})}
+function addItems(ul,items){items.forEach(function(p){if(ul.querySelector('[data-id="'+p.id+'"]'))return;
+var li=document.createElement("li");li.textContent=p.name;li.setAttribute("data-id",p.id);if(p.id===place.id)li.className="on";li.onclick=function(){choose(p)};ul.appendChild(li)})}
+function fillCities(){var q=norm(qi.value.trim()),ul=$("clist"),seen={},out=[];ul.innerHTML="";
+recent.concat(POP).forEach(function(p){if(seen[p.id])return;seen[p.id]=1;if(!q||norm(p.name).indexOf(q)>-1)out.push(p)});
+addItems(ul,out)}
+function note(t){var ul=$("clist");if(ul.children.length)return;var li=document.createElement("li");li.className="none";li.textContent=t;ul.appendChild(li)}
+var stimer=null,sreq=0;
+function onlineSearch(){clearTimeout(stimer);var raw=qi.value.trim();if(raw.length<3)return;
+stimer=setTimeout(function(){var my=++sreq;siteSearch(raw,function(rs){if(my!==sreq)return;
+if(rs===null)return note("Siteye ulaşılamadı, internetini kontrol et");
+addItems($("clist"),rs);note("Sonuç bulunamadı")})},400)}
+function choose(p){place={id:p.id,name:p.name,tz:p.tz||""};sv("place",place);
+recent=[place].concat(recent.filter(function(r){return r.id!==p.id})).slice(0,8);sv("recent",recent);
+cache=null;DATA=null;err="";cityBtn.textContent=place.name;closeCities();
+if(!place.tz)getTz(place);refresh()}
+function getTz(p){nvGet("https://www.namazvakti.com/Main.php?WSLanguage=TR&cityID="+p.id,function(h){
+var m=h&&h.match(/Mahalli[\s\S]{0,600}?([A-Z][A-Za-z]+\/[A-Z][A-Za-z_]+(?:\/[A-Z][A-Za-z_]+)?)/);if(!m)return;
+try{new Intl.DateTimeFormat("en-US",{timeZone:m[1]})}catch(e){return}
+if(place.id!==p.id)return;place.tz=m[1];sv("place",place);cache=null;render()})}
+function openCities(){csheet.hidden=false;qi.value="";cstat.textContent="";fillCities();qi.focus()}
+function closeCities(){csheet.hidden=true}
+cityBtn.onclick=openCities;qi.oninput=function(){fillCities();onlineSearch()};$("cclose").onclick=closeCities;
+qi.onkeydown=function(e){if(e.key==="Enter"){var f=document.querySelector("#clist li:not(.none)");if(f)f.click()}};
+/* ---- GPS: konum -> ilçe adı -> siteden şehir ---- */
+function bestOf(rs,ilce,il){var a=norm(ilce),b=norm(il),ex=null,st=null;
+rs.forEach(function(r){var p=r.name.split(" / "),n=norm(p[0]),s=norm(p[p.length-1]);
+if(b&&p.length>1&&s!==b)return;
+if(!ex&&n===(a||b))ex=r;if(!st)st=r});
+return ex||(a?null:st)}
+$("gps").onclick=function(){cstat.textContent="Konum alınıyor…";
+nvLocate(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}
+if(!j||!j.ok){cstat.textContent=j&&j.err==="izin"?"Konum izni verilmedi.":(j&&j.err==="kapali"?"Konum kapalı, telefondan konumu açın.":"Konum alınamadı, tekrar deneyin.");return}
+var il=j.il||"",ilce=j.ilce||"";
+if(!il&&!ilce){cstat.textContent="Adres bulunamadı, ismi yazarak arayın.";return}
+cstat.textContent=(ilce?ilce+", ":"")+il+" aranıyor…";
+siteSearch(ilce||il,function(rs){if(!rs){cstat.textContent="Siteye ulaşılamadı.";return}
+var f=bestOf(rs,ilce,il);
+if(f){cstat.textContent="";choose(f)}
+else{cstat.textContent="Tam eşleşme yok, listeden seçin.";var ul=$("clist");ul.innerHTML="";addItems(ul,rs)}})})};
+/* ---- Gösterim ---- */
 function hm(d){return d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",hour12:false})}
-var DAT=["İmsak’a","Sabah’a","Güneş’e","Öğle’ye","İkindi’ye","Akşam’a","Yatsı’ya"];
-function plain(s){return s.replace(/â/g,"a").replace(/î/g,"i")}
 function evs(o){return[["İmsâk",o.m[0]],["Sabâh",o.m[1]],["Güneş",o.m[2]],["İşrak",o.israk],["Kerâhet",o.kerahet],["Öğle",o.m[3]],["İkindi",o.m[4]],["Asr-ı sânî",o.asr2],["İsfirâr",o.isfirar],["Akşam",o.m[5]],["İştibâk",o.istibak],["Yatsı",o.m[6]]].sort(function(a,b){return a[1]-b[1]})}
-function detail(c){var o=c.t,ak=o.m[5],nx=o.m[0].getTime()+86400000,night=nx-ak.getTime();
+function detail(c){var o=c.t,ak=o.m[5],night=c.n.m[0]-ak;
 return[["İmsâk",o.m[0]],["Sabâh",o.m[1]],["Güneş",o.m[2]],["İşrak",o.israk],["Dahve-i Kübrâ",new Date((o.m[0].getTime()+ak.getTime())/2)],["Kerâhet",o.kerahet],["Öğle",o.m[3]],["İkindi",o.m[4]],["Asr-ı sânî",o.asr2],["İsfirâr",o.isfirar],["Akşam",ak],["İştibâk",o.istibak],["Yatsı",o.m[6]],["İşâ-i sânî",o.isa2],["Gece Yarısı",new Date(ak.getTime()+night/2)],["Teheccüd",new Date(ak.getTime()+night*2/3)],["Seher",new Date(ak.getTime()+night*5/6)]]}
-var built="",lis=[];
-var sheet=document.getElementById("sheet");
-function openSheet(){sheet.hidden=false;document.getElementById("close").focus();render()}
-function closeSheet(){sheet.hidden=true;document.getElementById("more").focus()}
-document.getElementById("more").onclick=openSheet;
-document.getElementById("close").onclick=closeSheet;
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!csheet.hidden)closeCities();else if(!sheet.hidden)closeSheet()}});
+var AT=(function(){var n=200,t=[0],q=0;for(var i=1;i<=n;i++){var a=Math.PI*(i-.5)/n;q+=Math.sqrt(Math.pow(150*Math.sin(a),2)+Math.pow(90*Math.cos(a),2));t.push(q)}return t.map(function(v){return v/q})})();
+function arcLen(f){var x=f*200,i=Math.min(199,Math.floor(x));return AT[i]+(AT[i+1]-AT[i])*(x-i)}
 function setArc(now,c){var o=c.t,st,en,sn,en2;
 if(now>=o.m[2]&&now<o.m[5]){st=o.m[2];en=o.m[5];sn="Güneş";en2="Akşam"}
 else if(now>=o.m[5]){st=o.m[5];en=c.n.m[2];sn="Akşam";en2="Güneş"}
 else{st=c.y.m[5];en=o.m[2];sn="Akşam";en2="Güneş"}
-var f=Math.min(1,Math.max(0,(now-st)/(en-st))),a=Math.PI*(1-f),x=(180+150*Math.cos(a)).toFixed(1),y=(160-150*Math.sin(a)).toFixed(1);
-["sun","sunGlow"].forEach(function(id){var e=document.getElementById(id);e.setAttribute("cx",x);e.setAttribute("cy",y)});
-document.getElementById("arcDone").setAttribute("stroke-dasharray",(f*100).toFixed(2)+" 100");
-document.getElementById("e1").textContent=sn+" "+hm(st);
-document.getElementById("e2").textContent=en2+" "+hm(en)}
-function render(){var now=new Date(),c=load(now),o=c.t;
-var ul=document.getElementById("list"),key=city+now.toDateString();
+var f=Math.min(1,Math.max(0,(now-st)/(en-st))),a=Math.PI*(1-f),x=(180+150*Math.cos(a)).toFixed(1),y=(100-90*Math.sin(a)).toFixed(1);
+["sun","sunGlow"].forEach(function(id){var e=$(id);e.setAttribute("cx",x);e.setAttribute("cy",y)});
+$("arcDone").setAttribute("stroke-dasharray",(arcLen(f)*100).toFixed(2)+" 100");
+$("e1").textContent=sn+" "+hm(st);$("e2").textContent=en2+" "+hm(en)}
+var built="",lis=[];
+function openSheet(){sheet.hidden=false;$("close").focus();render()}
+function closeSheet(){sheet.hidden=true;$("more").focus()}
+$("more").onclick=openSheet;$("close").onclick=closeSheet;
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!csheet.hidden)closeCities();else if(!sheet.hidden)closeSheet()}});
+function render(){var now=nowIn(),c=load(now);
+var mo=now.toLocaleDateString("tr-TR",{month:"long"}),wd=now.toLocaleDateString("tr-TR",{weekday:"long"});
+$("date").textContent=now.getDate()+" "+mo+" "+now.getFullYear()+", "+wd;
+$("clk").textContent=now.toLocaleTimeString("tr-TR",{hour12:false});
+if(!c){$("cur").textContent="…";$("nextlbl").textContent=err||"Vakitler yükleniyor…";$("left").textContent="";
+if(!busy&&Date.now()-lastTry>(err?30000:2000))refresh();return}
+var o=c.t,ul=$("list"),key=place.id+now.toDateString();
 if(built!==key){ul.innerHTML="";lis=[];built=key;
 NAMES.forEach(function(nm,i){var li=document.createElement("li");li.innerHTML="<span>"+nm+"</span><span>"+hm(o.m[i])+"</span>";ul.appendChild(li);lis.push(li)})}
 var all=[["Yatsı",c.y.m[6]]].concat(evs(o)),hi=0;
@@ -163,21 +200,17 @@ for(var i=0;i<all.length;i++){if(now>=all[i][1])hi=i}
 var curName=all[hi][0];
 var seq=[{n:6,t:c.y.m[6]}].concat(o.m.map(function(t,i){return{n:i,t:t}}),[{n:0,t:c.n.m[0]}]);
 var k=0;for(var j=0;j<seq.length-1;j++){if(now>=seq[j].t&&now<seq[j+1].t){k=j;break}}
-var cur=seq[k],nx=seq[k+1];
+var nx=seq[k+1];
 lis.forEach(function(li,i){li.className=i===nx.n?"next":(now>=o.m[i]?"past":"")});
-document.getElementById("cur").textContent=plain(curName);
-document.getElementById("nextlbl").textContent=DAT[nx.n]+" kalan";
+$("cur").textContent=plain(curName);
+$("nextlbl").textContent=DAT[nx.n]+" kalan";
 var rem=Math.max(0,nx.t-now),mins=Math.floor(rem/60000),h=Math.floor(mins/60),m=mins%60;
-document.getElementById("left").textContent=(h?h+" saat ":"")+m+" dakika";
+$("left").textContent=(h?h+" saat ":"")+m+" dakika";
 setArc(now,c);
-var mo=now.toLocaleDateString("tr-TR",{month:"long"}),wd=now.toLocaleDateString("tr-TR",{weekday:"long"});
-document.getElementById("date").textContent=now.getDate()+" "+mo+" "+now.getFullYear()+", "+wd;
-document.getElementById("clk").textContent=now.toLocaleTimeString("tr-TR",{hour12:false});
 if(!sheet.hidden){var d=detail(c),html="";
-d.forEach(function(r,i){var cls=(r[0]===curName?"on":"")+(r[0]==="Gece Yarısı"?" sep":"");html+="<li class=\""+cls.trim()+"\"><span>"+r[0]+"</span><span>"+hm(r[1])+"</span></li>"});
-document.getElementById("all").innerHTML=html;
-document.getElementById("shTitle").textContent=city+", tüm vakitler"}}
-render();setInterval(render,1000);
+d.forEach(function(r){var cls=(r[0]===curName?"on":"")+(r[0]==="Gece Yarısı"?" sep":"");html+="<li class=\""+cls.trim()+"\"><span>"+r[0]+"</span><span>"+hm(r[1])+"</span></li>"});
+$("all").innerHTML=html;$("shTitle").textContent=place.name+", tüm vakitler"}}
+refresh();render();setInterval(render,1000);
 </script>
 </body>
 </html>
