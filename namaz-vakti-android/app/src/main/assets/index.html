@@ -27,9 +27,10 @@ main{position:relative;z-index:1;width:100%;max-width:520px;min-height:100dvh;di
 .ends{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:12px;color:var(--soft);padding:0 2%}
 .info{text-align:center;margin:16px 0 4px}
 h1{margin:0;font-weight:700;font-size:clamp(34px,10vw,44px);line-height:1.1}
-.cd{margin-top:16px}
-.next{font-size:13px;color:var(--soft);margin:0}
-.left{font-size:clamp(22px,6.4vw,28px);font-weight:700;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.cd{margin-top:14px}
+.one{display:inline-block;max-width:100%;margin:0;padding:10px 20px;border-radius:999px;background:var(--glass);border:1px solid var(--gb);font-size:clamp(15px,4.2vw,17px);color:var(--soft);font-variant-numeric:tabular-nums}
+.one b{color:var(--acc);font-size:clamp(18px,5vw,21px);margin-left:4px}
+.one:empty,.one:has(#nextlbl:empty){display:none}
 #list{list-style:none;margin:12px 0 0;padding:4px 18px;flex:1;display:flex;flex-direction:column;background:var(--glass);border:1px solid var(--gb);border-radius:20px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #list li{flex:1;min-height:34px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:clamp(17px,4.8vw,22px);font-variant-numeric:tabular-nums}
 #list li:last-child{border-bottom:0}
@@ -74,7 +75,7 @@ h1{margin:0;font-weight:700;font-size:clamp(34px,10vw,44px);line-height:1.1}
 </svg>
 <div class="ends"><span id="e1"></span><span id="e2"></span></div>
 </section>
-<section class="info"><h1 id="cur">…</h1><div class="cd"><p class="next" id="nextlbl"></p><p class="left" id="left"></p></div></section>
+<section class="info"><h1 id="cur">…</h1><div class="cd"><p class="one"><span id="nextlbl"></span> <b id="left"></b></p></div></section>
 <ul id="list"></ul>
 <button id="more" type="button" aria-label="Tüm vakitleri göster"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
 </main>
