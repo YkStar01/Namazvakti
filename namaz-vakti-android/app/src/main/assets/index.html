@@ -249,8 +249,10 @@ var nx=seq[k+1];
 lis.forEach(function(li,i){li.className=i===nx.n?"next":(now>=o.m[i]?"past":"")});
 $("cur").textContent=plain(curName);
 $("nextlbl").textContent=DAT[nx.n]+" kalan";
-var rem=Math.max(0,nx.t-now),mins=Math.floor(rem/60000),h=Math.floor(mins/60),m=mins%60;
-$("left").textContent=(h?h+" saat ":"")+m+" dakika";
+var rem=Math.max(0,nx.t-now),txt;
+if(rem<120000){var sc=Math.ceil(rem/1000),sm=Math.floor(sc/60),ss=sc%60,pp=[];if(sm)pp.push(sm+" dakika");if(ss||!sm)pp.push(ss+" saniye");txt=pp.join(" ")}
+else{var mins=Math.floor(rem/60000),h=Math.floor(mins/60),m=mins%60;txt=(h?h+" saat ":"")+m+" dakika"}
+$("left").textContent=txt;
 setArc(now,c);
 if(!sheet.hidden){var d=detail(c),html="";
 d.forEach(function(r){var cls=(r[0]===curName?"on":"")+(r[0]==="Gece Yarısı"?" sep":"");html+="<li class=\""+cls.trim()+"\"><span>"+r[0]+"</span><span>"+hm(r[1])+"</span></li>"});
