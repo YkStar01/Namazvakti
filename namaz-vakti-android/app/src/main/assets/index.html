@@ -40,11 +40,11 @@ h1{margin:0;font-weight:700;font-size:clamp(34px,10vw,44px);line-height:1.1}
 #list li.next span:first-child:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:10px}
 #more{flex:none;height:52px;margin-top:8px;border:1px solid var(--gb);border-radius:16px;background:var(--glass);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 #more:focus-visible,#close:focus-visible{outline:3px solid var(--acc)}
-#sheet,#csheet,#tsheet{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--sheet);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}
-#sheet[hidden],#csheet[hidden],#tsheet[hidden]{display:none}
+#sheet,#csheet,#tsheet,#msheet{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--sheet);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}
+#sheet[hidden],#csheet[hidden],#tsheet[hidden],#msheet[hidden]{display:none}
 .wrap{max-width:520px;margin:0 auto}
 .sh{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px;border-bottom:1px solid var(--line);font-size:clamp(22px,6vw,28px)}
-#close,#cclose,#tclose{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--ink);font-size:24px;cursor:pointer}
+#close,#cclose,#tclose,#mclose{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--ink);font-size:24px;cursor:pointer}
 #q{flex:1;min-width:0;margin-right:10px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:var(--ink);font:clamp(18px,5vw,22px) system-ui,Roboto,Arial,sans-serif;padding:14px 16px}
 #q::placeholder{color:var(--soft)}
 #clist{list-style:none;margin:6px 0 0;padding:0}
@@ -60,12 +60,28 @@ h1{margin:0;font-weight:700;font-size:clamp(34px,10vw,44px);line-height:1.1}
 #moonG circle{fill:#f4f1da}
 .bar{display:flex;gap:8px;margin-top:8px}
 .bar #more{flex:1;margin-top:0}
-#theme{flex:none;width:52px;height:52px;border:1px solid var(--gb);border-radius:16px;background:var(--glass);color:var(--ink);font-size:22px;cursor:pointer}
-#theme:focus-visible,#tclose:focus-visible{outline:3px solid var(--acc)}
+#theme,#cal{flex:none;width:52px;height:52px;border:1px solid var(--gb);border-radius:16px;background:var(--glass);color:var(--ink);font-size:22px;cursor:pointer}
+#theme:focus-visible,#cal:focus-visible,#tclose:focus-visible,#mclose:focus-visible,#mprev:focus-visible,#mnext:focus-visible{outline:3px solid var(--acc)}
 #tlist{list-style:none;margin:6px 0 0;padding:0}
 #tlist li{display:flex;align-items:center;gap:16px;padding:12px 14px;border-radius:12px;cursor:pointer;font:600 clamp(19px,5.2vw,24px) system-ui,Roboto,Arial,sans-serif}
 #tlist li.on{background:var(--acc);color:#06122e}
 #tlist i{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}
+.hij{font-size:12px;color:var(--acc);margin:2px 0 0;font-weight:600}
+.hij:empty{display:none}
+.mn{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}
+.mn b{font-size:18px}
+.mn button{width:44px;height:36px;border-radius:12px;background:var(--glass);border:1px solid var(--gb);color:var(--ink);font-size:20px;cursor:pointer}
+.mn button:disabled{opacity:.35;cursor:default}
+#mtab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#mtab th{position:sticky;top:0;background:var(--sheet);font-size:11px;font-weight:600;color:var(--soft);text-align:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#mtab th:first-child,#mtab td.d{text-align:left;padding-left:6px}
+#mtab td{font-size:14px;text-align:center;height:37px;border-bottom:1px solid var(--line)}
+#mtab td.d{font-size:13px;color:var(--soft)}
+#mtab td.d b{color:var(--ink);font-size:15px;display:inline-block;min-width:18px}
+#mtab tr.t td{background:var(--acc);color:#06122e;font-weight:700;border-bottom-color:transparent}
+#mtab tr.t td.d,#mtab tr.t td.d b{color:#06122e}
+#mtab tr.t td:first-child{border-radius:10px 0 0 10px}#mtab tr.t td:last-child{border-radius:0 10px 10px 0}
+.sub{display:block;font-size:12px;color:var(--soft);font-weight:400;margin-top:2px}
 </style>
 </head>
 <body>
@@ -73,7 +89,7 @@ h1{margin:0;font-weight:700;font-size:clamp(34px,10vw,44px);line-height:1.1}
 <main>
 <div class="top">
 <button id="city" type="button" aria-label="Şehir seç"></button>
-<div class="rt"><p class="clk" id="clk"></p><p class="date" id="date"></p></div>
+<div class="rt"><p class="clk" id="clk"></p><p class="date" id="date"></p><p class="hij" id="hijri"></p></div>
 </div>
 <section class="sky">
 <svg viewBox="0 -30 360 165" aria-hidden="true" style="overflow:visible">
@@ -88,10 +104,11 @@ h1{margin:0;font-weight:700;font-size:clamp(34px,10vw,44px);line-height:1.1}
 </section>
 <section class="info"><h1 id="cur">…</h1><div class="cd"><p class="one"><span id="nextlbl"></span> <b id="left"></b></p></div></section>
 <ul id="list"></ul>
-<div class="bar"><button id="more" type="button" aria-label="Tüm vakitleri göster"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button><button id="theme" type="button" aria-label="Renk seç">🎨</button></div>
+<div class="bar"><button id="more" type="button" aria-label="Tüm vakitleri göster"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button><button id="cal" type="button" aria-label="Aylık vakitler">📅</button><button id="theme" type="button" aria-label="Renk seç">🎨</button></div>
 </main>
 <div id="csheet" role="dialog" aria-label="Şehir ara" hidden><div class="wrap"><div class="sh"><input id="q" type="search" placeholder="Şehrin ismini giriniz…" autocomplete="off" enterkeyhint="search"><button id="cclose" type="button" aria-label="Kapat">✕</button></div><button id="gps" type="button">📍 Konumumu kullan</button><p id="cstat"></p><ul id="clist"></ul></div></div>
 <div id="tsheet" role="dialog" aria-label="Renk seç" hidden><div class="wrap"><div class="sh"><span>Renk seç</span><button id="tclose" type="button" aria-label="Kapat">✕</button></div><ul id="tlist"></ul></div></div>
+<div id="msheet" role="dialog" aria-label="Aylık vakitler" hidden><div class="wrap"><div class="sh"><div><span>Aylık vakitler</span><small class="sub" id="mSub"></small></div><button id="mclose" type="button" aria-label="Kapat">✕</button></div><div class="mn"><button id="mprev" type="button" aria-label="Önceki ay">‹</button><b id="mname"></b><button id="mnext" type="button" aria-label="Sonraki ay">›</button></div><table id="mtab"></table></div></div>
 <div id="sheet" role="dialog" aria-label="Tüm vakitler" hidden><div class="wrap"><div class="sh"><span id="shTitle">Tüm vakitler</span><button id="close" type="button" aria-label="Kapat">✕</button></div><ul id="all"></ul></div></div>
 <script>
 var NAMES=["İmsâk","Sabâh","Güneş","Öğle","İkindi","Akşam","Yatsı"];
@@ -212,11 +229,12 @@ var built="",lis=[];
 function openSheet(){sheet.hidden=false;$("close").focus();render()}
 function closeSheet(){sheet.hidden=true;$("more").focus()}
 $("more").onclick=openSheet;$("close").onclick=closeSheet;
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("tsheet").hidden)$("tsheet").hidden=true;else if(!csheet.hidden)closeCities();else if(!sheet.hidden)closeSheet()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("msheet").hidden)$("msheet").hidden=true;else if(!$("tsheet").hidden)$("tsheet").hidden=true;else if(!csheet.hidden)closeCities();else if(!sheet.hidden)closeSheet()}});
 function render(){var now=nowIn(),c=load(now);
 var mo=now.toLocaleDateString("tr-TR",{month:"long"}),wd=now.toLocaleDateString("tr-TR",{weekday:"long"});
 $("date").textContent=now.getDate()+" "+mo+" "+now.getFullYear()+", "+wd;
 $("clk").textContent=now.toLocaleTimeString("tr-TR",{hour12:false});
+fetchHijri(now);$("hijri").textContent=hij&&hij.k===dkey(now)?hij.t:"";
 if(!c){$("cur").textContent="…";$("nextlbl").textContent=err||"Vakitler yükleniyor…";$("left").textContent="";
 if(!busy&&Date.now()-lastTry>(err?30000:2000))refresh();return}
 var o=c.t,ul=$("list"),key=place.id+now.toDateString();
@@ -237,6 +255,28 @@ setArc(now,c);
 if(!sheet.hidden){var d=detail(c),html="";
 d.forEach(function(r){var cls=(r[0]===curName?"on":"")+(r[0]==="Gece Yarısı"?" sep":"");html+="<li class=\""+cls.trim()+"\"><span>"+r[0]+"</span><span>"+hm(r[1])+"</span></li>"});
 $("all").innerHTML=html;$("shTitle").textContent=place.name+", tüm vakitler"}}
+/* ---- Hicri tarih (siteden) ---- */
+function dkey(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+var hij=ls("hijri",null),hijBusy=false,hijTry=0;
+function fetchHijri(now){var k=dkey(now);if(hij&&hij.k===k)return;if(hijBusy||Date.now()-hijTry<60000)return;hijBusy=true;hijTry=Date.now();
+nvGet("https://www.namazvakti.com/Main.php?WSLanguage=TR&cityID="+place.id,function(h){hijBusy=false;if(!h)return;
+var t=clean(h.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]*>/g," ")),
+m=t.match(/(\d{1,2})\s+([^\d<>|]{3,24}?)\s+(1[34]\d\d)(?!\d)/);
+if(m){hij={k:k,t:m[1]+" "+m[2].trim()+" "+m[3]};sv("hijri",hij)}})}
+/* ---- Aylık vakitler ---- */
+var MON=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"],WD=["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"],mm=0;
+function pad(s){var a=s.split(":");return(a[0].length<2?"0":"")+a[0]+":"+a[1]}
+function drawMonth(){var n=nowIn(),y=n.getFullYear();
+$("mname").textContent=MON[mm]+" "+y;$("mprev").disabled=mm<=0;$("mnext").disabled=mm>=11;$("mSub").textContent=place.name;
+if(!DATA){$("mtab").innerHTML='<tr><td colspan="7">Vakitler henüz yüklenmedi</td></tr>';return}
+var html='<tr><th>Gün</th><th>İmsâk</th><th>Güneş</th><th>Öğle</th><th>İkindi</th><th>Akşam</th><th>Yatsı</th></tr>',last=new Date(y,mm+1,0).getDate();
+for(var d=1;d<=last;d++){var dt=new Date(y,mm,d),r=DATA.rows[doy(dt)];if(!r)continue;
+html+='<tr'+(mm===n.getMonth()&&d===n.getDate()?' class="t"':'')+'><td class="d"><b>'+d+'</b> '+WD[dt.getDay()]+'</td>'+[0,2,5,6,9,11].map(function(i){return"<td>"+pad(r[i])+"</td>"}).join("")+"</tr>"}
+$("mtab").innerHTML=html;var t=$("mtab").querySelector("tr.t");if(t)t.scrollIntoView({block:"center"})}
+$("cal").onclick=function(){mm=nowIn().getMonth();$("msheet").hidden=false;drawMonth()};
+$("mclose").onclick=function(){$("msheet").hidden=true};
+$("mprev").onclick=function(){if(mm>0){mm--;drawMonth()}};
+$("mnext").onclick=function(){if(mm<11){mm++;drawMonth()}};
 /* ---- Renk temaları ---- */
 function T(k,n,a,b,c,soft,acc,glass,gb,line,sheet,sun,stars){return{k:k,n:n,v:{"--bg1":a,"--bg2":b,"--bg3":c,"--soft":soft,"--acc":acc,"--glass":glass,"--gb":gb,"--line":line,"--sheet":sheet,"--sun":sun,"--stars":stars}}}
 var THEMES=[
