@@ -9,11 +9,11 @@
 <title>Namaz Vakitleri</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;
---bg1:#050b20;--bg2:#0f2150;--bg3:#233f7d;--ink:#fff;--soft:#b9c8ea;--acc:#9cc4ff;--glass:rgba(255,255,255,.07);--gb:rgba(255,255,255,.16);--line:rgba(255,255,255,.12)}
+--bg1:#050b20;--bg2:#0f2150;--bg3:#233f7d;--ink:#fff;--soft:#b9c8ea;--acc:#9cc4ff;--glass:rgba(255,255,255,.07);--gb:rgba(255,255,255,.16);--line:rgba(255,255,255,.12);--sheet:#0a1632;--sun:#e9eeff;--stars:.7}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
 *{box-sizing:border-box}
 body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 48%,var(--bg3) 100%) fixed;color:var(--ink);font-family:system-ui,"Roboto","Segoe UI",Arial,sans-serif;display:flex;justify-content:center}
-.stars{position:fixed;left:0;top:0;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.7;pointer-events:none;z-index:0;box-shadow:469px 291px 0 1px #fff,482px 185px 0 1px #fff,200px 117px 0 1px #fff,493px 231px 0 1px #fff,196px 94px 0 0 #fff,316px 106px 0 0 #fff,48px 222px 0 0 #fff,469px 237px 0 1px #fff,167px 229px 0 0 #fff,70px 85px 0 0 #fff,200px 295px 0 0 #fff,36px 269px 0 0 #fff,340px 182px 0 1px #fff,206px 202px 0 0 #fff,307px 197px 0 0 #fff,93px 187px 0 1px #fff,290px 174px 0 1px #fff,91px 251px 0 0 #fff,328px 264px 0 0 #fff,301px 77px 0 0 #fff,116px 172px 0 0 #fff,303px 168px 0 0 #fff,23px 286px 0 1px #fff,6px 124px 0 0 #fff,59px 190px 0 0 #fff,412px 177px 0 0 #fff,209px 269px 0 1px #fff,282px 156px 0 0 #fff,324px 155px 0 0 #fff,425px 264px 0 0 #fff,143px 133px 0 1px #fff,109px 72px 0 0 #fff,482px 274px 0 0 #fff,187px 244px 0 1px #fff,198px 184px 0 1px #fff,201px 257px 0 0 #fff,435px 234px 0 0 #fff,125px 171px 0 0 #fff }
+.stars{position:fixed;left:0;top:0;width:2px;height:2px;border-radius:50%;background:#fff;opacity:var(--stars);pointer-events:none;z-index:0;box-shadow:469px 291px 0 1px #fff,482px 185px 0 1px #fff,200px 117px 0 1px #fff,493px 231px 0 1px #fff,196px 94px 0 0 #fff,316px 106px 0 0 #fff,48px 222px 0 0 #fff,469px 237px 0 1px #fff,167px 229px 0 0 #fff,70px 85px 0 0 #fff,200px 295px 0 0 #fff,36px 269px 0 0 #fff,340px 182px 0 1px #fff,206px 202px 0 0 #fff,307px 197px 0 0 #fff,93px 187px 0 1px #fff,290px 174px 0 1px #fff,91px 251px 0 0 #fff,328px 264px 0 0 #fff,301px 77px 0 0 #fff,116px 172px 0 0 #fff,303px 168px 0 0 #fff,23px 286px 0 1px #fff,6px 124px 0 0 #fff,59px 190px 0 0 #fff,412px 177px 0 0 #fff,209px 269px 0 1px #fff,282px 156px 0 0 #fff,324px 155px 0 0 #fff,425px 264px 0 0 #fff,143px 133px 0 1px #fff,109px 72px 0 0 #fff,482px 274px 0 0 #fff,187px 244px 0 1px #fff,198px 184px 0 1px #fff,201px 257px 0 0 #fff,435px 234px 0 0 #fff,125px 171px 0 0 #fff }
 main{position:relative;z-index:1;width:100%;max-width:520px;min-height:100dvh;display:flex;flex-direction:column;padding:16px 18px 10px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 #city{font:inherit;font-size:13px;line-height:1.35;color:var(--soft);background:transparent;border:0;padding:0;margin:0;cursor:pointer;text-align:left;max-width:58%}
@@ -40,11 +40,11 @@ h1{margin:0;font-weight:700;font-size:clamp(34px,10vw,44px);line-height:1.1}
 #list li.next span:first-child:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:10px}
 #more{flex:none;height:52px;margin-top:8px;border:1px solid var(--gb);border-radius:16px;background:var(--glass);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 #more:focus-visible,#close:focus-visible{outline:3px solid var(--acc)}
-#sheet,#csheet{position:fixed;inset:0;z-index:20;overflow:auto;background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}
-#sheet[hidden],#csheet[hidden]{display:none}
+#sheet,#csheet,#tsheet{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--sheet);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}
+#sheet[hidden],#csheet[hidden],#tsheet[hidden]{display:none}
 .wrap{max-width:520px;margin:0 auto}
 .sh{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px;border-bottom:1px solid var(--line);font-size:clamp(22px,6vw,28px)}
-#close,#cclose{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--ink);font-size:24px;cursor:pointer}
+#close,#cclose,#tclose{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--ink);font-size:24px;cursor:pointer}
 #q{flex:1;min-width:0;margin-right:10px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:var(--ink);font:clamp(18px,5vw,22px) system-ui,Roboto,Arial,sans-serif;padding:14px 16px}
 #q::placeholder{color:var(--soft)}
 #clist{list-style:none;margin:6px 0 0;padding:0}
@@ -56,6 +56,16 @@ h1{margin:0;font-weight:700;font-size:clamp(34px,10vw,44px);line-height:1.1}
 #all li.sep{border-top:1px solid var(--line);border-radius:0}
 #gps{width:100%;margin-top:10px;padding:14px 16px;border:1px solid var(--gb);border-radius:12px;background:var(--glass);color:var(--acc);font:600 clamp(17px,4.6vw,20px) system-ui,Roboto,Arial,sans-serif;text-align:left;cursor:pointer}
 #cstat{min-height:20px;margin:8px 4px 0;font-size:13px;color:var(--soft)}
+#sun,#sunGlow{fill:var(--sun)}
+#moonG circle{fill:#f4f1da}
+.bar{display:flex;gap:8px;margin-top:8px}
+.bar #more{flex:1;margin-top:0}
+#theme{flex:none;width:52px;height:52px;border:1px solid var(--gb);border-radius:16px;background:var(--glass);color:var(--ink);font-size:22px;cursor:pointer}
+#theme:focus-visible,#tclose:focus-visible{outline:3px solid var(--acc)}
+#tlist{list-style:none;margin:6px 0 0;padding:0}
+#tlist li{display:flex;align-items:center;gap:16px;padding:12px 14px;border-radius:12px;cursor:pointer;font:600 clamp(19px,5.2vw,24px) system-ui,Roboto,Arial,sans-serif}
+#tlist li.on{background:var(--acc);color:#06122e}
+#tlist i{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}
 </style>
 </head>
 <body>
@@ -70,16 +80,18 @@ h1{margin:0;font-weight:700;font-size:clamp(34px,10vw,44px);line-height:1.1}
 <path d="M30 100 A150 90 0 0 1 330 100" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>
 <path id="arcDone" pathLength="100" d="M30 100 A150 90 0 0 1 330 100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100"/>
 <line x1="10" y1="100" x2="350" y2="100" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
-<circle id="sunGlow" cx="30" cy="100" r="25" fill="#e9eeff" opacity=".28"/>
-<circle id="sun" cx="30" cy="100" r="15" fill="#e9eeff"/>
+<defs><mask id="mk" maskUnits="userSpaceOnUse" x="-30" y="-30" width="60" height="60"><rect x="-30" y="-30" width="60" height="60" fill="#fff"/><circle cx="7" cy="-4" r="12.5" fill="#000"/></mask></defs>
+<g id="sunG" transform="translate(30 100)"><circle id="sunGlow" r="25" opacity=".28"/><circle id="sun" r="15"/></g>
+<g id="moonG" transform="translate(30 100)" style="display:none"><circle r="25" opacity=".22"/><circle r="15" mask="url(#mk)"/></g>
 </svg>
 <div class="ends"><span id="e1"></span><span id="e2"></span></div>
 </section>
 <section class="info"><h1 id="cur">…</h1><div class="cd"><p class="one"><span id="nextlbl"></span> <b id="left"></b></p></div></section>
 <ul id="list"></ul>
-<button id="more" type="button" aria-label="Tüm vakitleri göster"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
+<div class="bar"><button id="more" type="button" aria-label="Tüm vakitleri göster"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button><button id="theme" type="button" aria-label="Renk seç">🎨</button></div>
 </main>
 <div id="csheet" role="dialog" aria-label="Şehir ara" hidden><div class="wrap"><div class="sh"><input id="q" type="search" placeholder="Şehrin ismini giriniz…" autocomplete="off" enterkeyhint="search"><button id="cclose" type="button" aria-label="Kapat">✕</button></div><button id="gps" type="button">📍 Konumumu kullan</button><p id="cstat"></p><ul id="clist"></ul></div></div>
+<div id="tsheet" role="dialog" aria-label="Renk seç" hidden><div class="wrap"><div class="sh"><span>Renk seç</span><button id="tclose" type="button" aria-label="Kapat">✕</button></div><ul id="tlist"></ul></div></div>
 <div id="sheet" role="dialog" aria-label="Tüm vakitler" hidden><div class="wrap"><div class="sh"><span id="shTitle">Tüm vakitler</span><button id="close" type="button" aria-label="Kapat">✕</button></div><ul id="all"></ul></div></div>
 <script>
 var NAMES=["İmsâk","Sabâh","Güneş","Öğle","İkindi","Akşam","Yatsı"];
@@ -191,14 +203,16 @@ if(now>=o.m[2]&&now<o.m[5]){st=o.m[2];en=o.m[5];sn="Güneş";en2="Akşam"}
 else if(now>=o.m[5]){st=o.m[5];en=c.n.m[2];sn="Akşam";en2="Güneş"}
 else{st=c.y.m[5];en=o.m[2];sn="Akşam";en2="Güneş"}
 var f=Math.min(1,Math.max(0,(now-st)/(en-st))),a=Math.PI*(1-f),x=(180+150*Math.cos(a)).toFixed(1),y=(100-90*Math.sin(a)).toFixed(1);
-["sun","sunGlow"].forEach(function(id){var e=$(id);e.setAttribute("cx",x);e.setAttribute("cy",y)});
+var night=!(now>=o.m[2]&&now<o.m[5]);
+$("sunG").style.display=night?"none":"";$("moonG").style.display=night?"":"none";
+["sunG","moonG"].forEach(function(id){$(id).setAttribute("transform","translate("+x+" "+y+")")});
 $("arcDone").setAttribute("stroke-dasharray",(arcLen(f)*100).toFixed(2)+" 100");
 $("e1").textContent=sn+" "+hm(st);$("e2").textContent=en2+" "+hm(en)}
 var built="",lis=[];
 function openSheet(){sheet.hidden=false;$("close").focus();render()}
 function closeSheet(){sheet.hidden=true;$("more").focus()}
 $("more").onclick=openSheet;$("close").onclick=closeSheet;
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!csheet.hidden)closeCities();else if(!sheet.hidden)closeSheet()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("tsheet").hidden)$("tsheet").hidden=true;else if(!csheet.hidden)closeCities();else if(!sheet.hidden)closeSheet()}});
 function render(){var now=nowIn(),c=load(now);
 var mo=now.toLocaleDateString("tr-TR",{month:"long"}),wd=now.toLocaleDateString("tr-TR",{weekday:"long"});
 $("date").textContent=now.getDate()+" "+mo+" "+now.getFullYear()+", "+wd;
@@ -223,6 +237,24 @@ setArc(now,c);
 if(!sheet.hidden){var d=detail(c),html="";
 d.forEach(function(r){var cls=(r[0]===curName?"on":"")+(r[0]==="Gece Yarısı"?" sep":"");html+="<li class=\""+cls.trim()+"\"><span>"+r[0]+"</span><span>"+hm(r[1])+"</span></li>"});
 $("all").innerHTML=html;$("shTitle").textContent=place.name+", tüm vakitler"}}
+/* ---- Renk temaları ---- */
+function T(k,n,a,b,c,soft,acc,glass,gb,line,sheet,sun,stars){return{k:k,n:n,v:{"--bg1":a,"--bg2":b,"--bg3":c,"--soft":soft,"--acc":acc,"--glass":glass,"--gb":gb,"--line":line,"--sheet":sheet,"--sun":sun,"--stars":stars}}}
+var THEMES=[
+T("gece","Gece","#050b20","#0f2150","#233f7d","#b9c8ea","#9cc4ff","rgba(255,255,255,.07)","rgba(255,255,255,.16)","rgba(255,255,255,.12)","#0a1632","#e9eeff",".7"),
+T("safak","Şafak","#4b2a6b","#a2557f","#f0a38a","#f6e6ee","#ffd98a","rgba(48,22,66,.62)","rgba(255,255,255,.25)","rgba(255,255,255,.18)","#3a2055","#ffd98a","0"),
+T("gunbatimi","Gün batımı","#1f1536","#8a2f58","#e0644f","#fbe3d6","#ffe08a","rgba(38,14,34,.62)","rgba(255,255,255,.22)","rgba(255,255,255,.18)","#2a1530","#ffc857","0"),
+T("zumrut","Zümrüt","#0e4237","#23826b","#7cc4a6","#e3f4ec","#ffe27a","rgba(7,40,34,.64)","rgba(255,255,255,.22)","rgba(255,255,255,.18)","#0b3a31","#ffe27a","0"),
+T("gunduz","Gündüz","#3f78a8","#7fb0d3","#cfe3ee","#eaf3f8","#ffd36b","rgba(14,38,66,.62)","rgba(255,255,255,.25)","rgba(255,255,255,.18)","#2c5a85","#ffd36b","0")];
+function applyTheme(k){var t=THEMES.filter(function(x){return x.k===k})[0]||THEMES[0],st=document.documentElement.style;
+for(var p in t.v)st.setProperty(p,t.v[p]);
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t.v["--bg1"]);return t.k}
+var themeKey=applyTheme(ls("theme","gece"));
+function fillThemes(){var ul=$("tlist");ul.innerHTML="";
+THEMES.forEach(function(t){var li=document.createElement("li");if(t.k===themeKey)li.className="on";
+li.innerHTML='<i style="background:linear-gradient(135deg,'+t.v["--bg1"]+','+t.v["--bg2"]+','+t.v["--bg3"]+')"></i><span>'+t.n+'</span>';
+li.onclick=function(){themeKey=applyTheme(t.k);sv("theme",t.k);$("tsheet").hidden=true};ul.appendChild(li)})}
+$("theme").onclick=function(){fillThemes();$("tsheet").hidden=false};
+$("tclose").onclick=function(){$("tsheet").hidden=true};
 refresh();render();setInterval(render,1000);
 </script>
 </body>
